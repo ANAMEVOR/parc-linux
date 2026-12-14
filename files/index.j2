@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ item.label }}</title>
+<style>
+body{margin:10vw;color:#142f2b;font:18px system-ui;background:#f4f6f5}
+main{border-top:6px solid {{ item.color }};padding:32px;background:white}
+h1{font:clamp(20px,4vw,54px) Georgia}b{color:{{ item.color }}}
+</style>
+<main><b>{{ item.label }}</b>
+<h1>{{ inventory_hostname }} / {{ item.id }} / {{ release }}</h1>
+<p>{{ item.text }}</p>
+<small>Adresse de gestion · {{ ansible_host }}</small></main></html>

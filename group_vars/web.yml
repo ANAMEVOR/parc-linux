@@ -1,0 +1,1 @@
+apps: "{{ services | selectattr('id', 'in', group_names) | list }}"

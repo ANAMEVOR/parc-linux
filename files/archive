@@ -1,0 +1,20 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+d=/var/backups/lab
+install -d -m 700 "$d"
+exec 9>"$d/lock"
+flock 9
+set -- etc/nginx var/www
+if test -f /etc/keepalived/keepalived.conf; then
+  set -- "$@" etc/keepalived/keepalived.conf
+fi
+tar -C / -czf "$d/next.tgz" "$@"
+cd "$d"
+tar -tzf next.tgz >/dev/null
+if test -f latest.tgz; then
+  mv latest.tgz previous.tgz
+fi
+mv next.tgz latest.tgz
+sha256sum latest.tgz > latest.sha256
+echo "Archive vérifiée sur $(hostname)"

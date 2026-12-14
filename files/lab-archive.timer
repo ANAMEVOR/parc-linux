@@ -1,0 +1,7 @@
+[Unit]
+Description=Archive horaire
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=1h
+[Install]
+WantedBy=timers.target

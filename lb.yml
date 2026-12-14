@@ -1,0 +1,33 @@
+---
+- hosts: proxy
+  become: true
+  gather_facts: false
+  serial: 1
+  tasks:
+    - name: Installer le proxy
+      ansible.builtin.apt:
+        name: nginx
+    - name: Générer les trois pools
+      ansible.builtin.template:
+        src: files/proxy.j2
+        dest: /etc/nginx/sites-available/default
+        mode: '0644'
+        backup: true
+      notify: Relire
+    - ansible.builtin.command: nginx -t
+      changed_when: false
+    - ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+    - ansible.builtin.meta: flush_handlers
+    - name: Tester les trois routes localement
+      ansible.builtin.uri:
+        url: "http://127.0.0.1{{ item.path }}"
+        return_content: true
+      loop: "{{ services }}"
+      register: r
+      failed_when: "r.status != 200 or (' / ' ~ item.id ~ ' / ') not in r.content"
+  handlers:
+    - name: Relire
+      ansible.builtin.service: {name: nginx, state: reloaded}

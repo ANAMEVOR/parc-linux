@@ -1,0 +1,8 @@
+inventory.ini
+*.retry
+.env
+*.pem
+*.tgz
+collecte/
+essai-lab/
+__pycache__/

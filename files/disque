@@ -1,0 +1,17 @@
+#!/bin/bash
+set -uo pipefail
+seuil=${1:-80}
+[[ $seuil =~ ^([0-9]|[1-9][0-9]|100)$ ]] || exit 2
+mesure() {
+  LC_ALL=C df -P / | awk 'NR==2 {sub(/%$/, "", $5); print $5}'
+}
+taux=$(mesure) || exit 2
+[[ $taux =~ ^[0-9]+$ ]] || exit 2
+etat=OK
+rc=0
+if (( taux >= seuil )); then
+  etat=ALERTE
+  rc=1
+fi
+echo "$(date -Is) $(hostname) / $taux% $etat"
+exit "$rc"

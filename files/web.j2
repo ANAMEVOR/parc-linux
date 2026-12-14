@@ -1,0 +1,7 @@
+{% for app in apps %}
+server {
+    listen {{ app.port }} default_server;
+    root /var/www/{{ app.id }};
+    index index.html;
+}
+{% endfor %}

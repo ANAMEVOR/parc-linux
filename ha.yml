@@ -1,0 +1,28 @@
+---
+- hosts: proxy
+  become: true
+  gather_facts: false
+  serial: 1
+  tasks:
+    - ansible.builtin.apt:
+        name: keepalived
+        policy_rc_d: 101
+    - name: Vérifier la carte avant activation
+      ansible.builtin.command: "ip -4 addr show dev {{ front_if }}"
+      register: link
+      changed_when: false
+      failed_when: "link.rc != 0 or ('inet ' ~ front ~ '/') not in link.stdout"
+    - name: Installer la définition VRRP
+      ansible.builtin.template:
+        src: files/keep.j2
+        dest: /etc/keepalived/keepalived.conf
+        mode: '0600'
+        validate: '/usr/sbin/keepalived -t -f %s'
+      notify: Reprendre
+    - ansible.builtin.service:
+        name: keepalived
+        enabled: true
+        state: started
+  handlers:
+    - name: Reprendre
+      ansible.builtin.service: {name: keepalived, state: restarted}

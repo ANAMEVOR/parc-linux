@@ -1,0 +1,20 @@
+services:
+- id: portail
+  label: portail
+  path: /
+  port: 8081
+  color: '#125b49'
+  text: Actualités et vie de l'entrprise.
+- id : employes
+  label: Employés
+  path: /employes/
+  port: 8082
+  color: '#204878'
+  text: Informations internes des équipes.
+- id: support
+  label: Assistance
+  path: /support/
+  port: 8083
+  color: '#91442d'
+  text: Centre de support des utilisateurs.
+ 

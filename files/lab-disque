@@ -1,0 +1,2 @@
+PATH=/usr/local/bin:/usr/bin:/bin
+*/5 * * * * root /usr/local/bin/disque 80 >> /var/log/lab-disque.log 2>&1

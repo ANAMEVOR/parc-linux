@@ -1,0 +1,22 @@
+{% for a in services %}
+upstream {{ a.id }} {
+    zone {{ a.id }} 64k;
+{% for h in groups[a.id] %}
+    server {{ hostvars[h].backend }}:{{ a.port }} max_fails=1 fail_timeout=10s;
+{% endfor %}
+}
+{% endfor %}
+server {
+    listen 80 default_server;
+    location = /health { return 200 "ok"; }
+{% for a in services %}
+    location {{ a.path }} {
+        proxy_pass http://{{ a.id }}/;
+        proxy_connect_timeout 1s;
+        proxy_read_timeout 3s;
+        proxy_next_upstream error timeout http_502 http_503 http_504;
+        add_header X-Node $upstream_addr always;
+        add_header X-Proxy {{ inventory_hostname }} always;
+    }
+{% endfor %}
+}

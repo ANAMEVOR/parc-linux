@@ -1,0 +1,6 @@
+[Unit]
+Description=Sauvegarde de Nginx
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/local/bin/archive

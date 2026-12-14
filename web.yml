@@ -1,0 +1,51 @@
+---
+- hosts: web
+  serial: 1
+  become: true
+  gather_facts: false
+  vars:
+    release: "{{ lookup('file','version.txt') | trim }}"
+  tasks:
+    - name: Installer le serveur web
+      ansible.builtin.apt:
+        name: nginx
+    - name: Préparer les racines
+      ansible.builtin.file:
+        path: "/var/www/{{ item.id }}"
+        state: directory
+        mode: '0755'
+      loop: "{{ apps }}"
+    - name: Publier les pages de ce serveur
+      ansible.builtin.template:
+        src: files/index.j2
+        dest: "/var/www/{{ item.id }}/index.html"
+        mode: '0644'
+      loop: "{{ apps }}"
+    - name: Définir les ports
+      ansible.builtin.template:
+        src: files/web.j2
+        dest: /etc/nginx/sites-available/default
+        backup: true
+        mode: '0644'
+      notify: Relire
+    - name: Tester la syntaxe
+      ansible.builtin.command: nginx -t
+      changed_when: false
+    - name: Maintenir Nginx en marche
+      ansible.builtin.service:
+        name: nginx
+        enabled: true
+        state: started
+    - ansible.builtin.meta: flush_handlers
+    - name: Confirmer le nom, la version et le contenu
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ item.port }}/"
+        return_content: true
+      register: page
+      failed_when: "page.status != 200 or (inventory_hostname ~ ' / ' ~ item.id ~ ' / ' ~ release ~ '</h1>') not in page.content"
+      loop: "{{ apps }}"
+  handlers:
+    - name: Relire
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

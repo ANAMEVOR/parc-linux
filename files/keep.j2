@@ -1,0 +1,30 @@
+global_defs {
+    router_id {{ inventory_hostname }}
+    enable_script_security
+    script_user root
+}
+vrrp_script check_web {
+    script "/usr/bin/curl -fsS --max-time 1 -o /dev/null http://127.0.0.1/health"
+    interval 2
+    timeout 2
+    fall 2
+    rise 2
+    weight 0
+}
+vrrp_instance LAB {
+    state BACKUP
+    interface {{ front_if }}
+    virtual_router_id 57
+    priority {{ priority }}
+    advert_int 1
+    unicast_src_ip {{ front }}
+    unicast_peer {
+        {{ peer }}
+    }
+    virtual_ipaddress {
+        {{ vip }}/{{ mask }} dev {{ front_if }}
+    }
+    track_script {
+        check_web
+    }
+}

@@ -1,0 +1,24 @@
+---
+- hosts: fleet
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Installer les outils communs
+      ansible.builtin.apt:
+        name: [cron, curl, tar, rsync, git, python3, ca-certificates]
+        update_cache: true
+        cache_valid_time: 86400
+    - name: Poser la sonde et sa règle Cron
+      ansible.builtin.copy:
+        src: "files/{{ item.src }}"
+        dest: "{{ item.dest }}"
+        owner: root
+        mode: "{{ item.mode }}"
+      loop:
+        - {src: disque, dest: /usr/local/bin/disque, mode: '0755'}
+        - {src: lab-disque, dest: /etc/cron.d/lab-disque, mode: '0644'}
+    - name: Activer le calendrier
+      ansible.builtin.systemd_service:
+        name: cron
+        enabled: true
+        state: started
